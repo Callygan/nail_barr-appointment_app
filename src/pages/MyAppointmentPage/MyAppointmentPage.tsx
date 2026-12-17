@@ -7,7 +7,7 @@ import { ConfirmModal } from '../../components/ui/ConfirmModal'
 import { formatDate, formatTime } from '../../utils/dateUtils'
 import { RescheduleModal } from '../../components/ui/RescheduleModal'
 import { AddToCalendar } from '../../components/ui/AddToCalendar'
-import { SALON_ADDRESS } from '../../utils/calendarExport'
+import { SALON_ADDRESS, SALON_MAP_URL } from '../../utils/calendarExport'
 import type { AvailableSlot } from '../../types'
 
 interface AppointmentInfo {
@@ -314,6 +314,7 @@ export function MyAppointmentPage() {
                             ? `Preț: ${appointment.service_price} RON (preț estimativ pentru serviciul ales; poate diferi dacă soliciți servicii suplimentare)`
                             : null,
                           `Adresă: ${SALON_ADDRESS}`,
+                          `Locație: ${SALON_MAP_URL}`,
                         ].filter((l) => l !== null).join('\n'),
                       }}
                       icsFilename={`programare-${appointment.booking_number}.ics`}
