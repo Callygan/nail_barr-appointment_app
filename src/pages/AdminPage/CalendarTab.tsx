@@ -37,7 +37,7 @@ function whatsappUrl(a: Appointment): string | null {
   const parsedDate = new Date(`${date}T00:00:00`)
   if (!/^\+[1-9]\d{6,14}$/.test(phone) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       Number.isNaN(parsedDate.getTime()) || getDateStr(parsedDate) !== date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null
-  const message = `Bună, ${a.client_name}! Îți scriu în legătură cu programarea ta:\n\nDată: ${formatDate(date)}\nOră: ${time}\n\nAdresă: ${SALON_ADDRESS}\nLocație: ${SALON_MAP_URL}\n\nMulțumesc!`
+  const message = `Bună, ${a.client_name}! Îți scriu în legătură cu programarea ta. Te aștept cu drag pe:\n\n${formatDate(date)}, la ora ${time}\n\nAdresa: ${SALON_ADDRESS}\nLocația: ${SALON_MAP_URL}\n\nNe vedem curând!`
   return `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(message)}`
 }
 
