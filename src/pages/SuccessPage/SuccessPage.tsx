@@ -1,7 +1,7 @@
 import type { AvailableSlot } from '../../types'
 import { greenBtnCls } from '../../components/ui/buttons'
 import { AddToCalendar } from '../../components/ui/AddToCalendar'
-import { SALON_ADDRESS } from '../../utils/calendarExport'
+import { SALON_ADDRESS, SALON_MAP_URL } from '../../utils/calendarExport'
 import { useEffect } from 'react'
 
 interface Props {
@@ -63,6 +63,7 @@ export function SuccessPage({ onBack, bookingNumber, slot, serviceName, serviceP
                     ? `Total estimativ: ${totalPrice} RON (poate diferi în funcție de serviciile efectiv realizate)`
                     : null,
                   `Adresă: ${SALON_ADDRESS}`,
+                  `Locație: ${SALON_MAP_URL}`,
                 ].filter((l) => l !== null).join('\n'),
               }}
               icsFilename={`programare-${bookingNumber || ''}.ics`}

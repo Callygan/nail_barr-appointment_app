@@ -3,6 +3,7 @@ import { useAppointments } from '../../hooks/useAppointments'
 import { useClickOutside } from '../../hooks/useClickOutside'
 import { STATUS_COLOR, STATUS_LABELS } from '../../utils/statusColors'
 import { formatDate } from '../../utils/dateUtils'
+import { SALON_ADDRESS, SALON_MAP_URL } from '../../utils/calendarExport'
 import { greenBtnCls } from '../../components/ui/buttons'
 import { Spinner } from '../../components/ui/Spinner'
 import { EditAppointmentModal } from '../../components/ui/EditAppointmentModal'
@@ -36,7 +37,7 @@ function whatsappUrl(a: Appointment): string | null {
   const parsedDate = new Date(`${date}T00:00:00`)
   if (!/^\+[1-9]\d{6,14}$/.test(phone) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       Number.isNaN(parsedDate.getTime()) || getDateStr(parsedDate) !== date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null
-  const message = `Bună, ${a.client_name}! Îți scriu în legătură cu programarea ta din ${formatDate(date)}, la ora ${time}. Mulțumesc!`
+  const message = `Bună, ${a.client_name}! Îți scriu în legătură cu programarea ta. Te aștept cu drag pe:\n\n${formatDate(date)}, la ora ${time}\n\nAdresa: ${SALON_ADDRESS}\nLocația: ${SALON_MAP_URL}\n\nNe vedem curând!`
   return `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(message)}`
 }
 

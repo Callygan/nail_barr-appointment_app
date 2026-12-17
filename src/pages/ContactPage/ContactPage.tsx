@@ -6,6 +6,7 @@ import {
 import { inputCls, labelCls, inputBorderCls } from '../../components/ui/formStyles'
 import { greenBtnCls } from '../../components/ui/buttons'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
+import { SALON_MAP_URL } from '../../utils/calendarExport'
 
 const FORMSPREE_ID = 'maqgyqvo'
 
@@ -163,7 +164,7 @@ export function ContactPage() {
           <div className="w-full h-44 lg:flex-1 overflow-hidden">
             <iframe
               title="Locație salon"
-              src="https://maps.google.com/maps?q=Strada+Mihail+Sebastian+nr.+18,+Sibiu,+Romania&output=embed&z=16"
+              src="https://maps.google.com/maps?q=Nail+Bar+Sibiu,+Strada+Mihail+Sebastian+18,+Sibiu&output=embed&z=16"
               width="100%"
               height="100%"
               style={{ border: 0, display: 'block' }}
@@ -185,7 +186,7 @@ export function ContactPage() {
               <div>
                 <p className="text-xs font-semibold text-[#6e6e73] uppercase tracking-wide mb-0.5">Adresă</p>
                 <a
-                  href="https://maps.google.com/?q=Strada+Mihail+Sebastian+nr.+18,+Sibiu"
+                  href={SALON_MAP_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="text-sm text-[#1d1d1f] no-underline hover:text-[#34c759] transition-colors"

@@ -1,7 +1,7 @@
 import { addMinutesToTime } from './dateUtils'
 
-/** Salon address used for calendar event location/description. */
 export const SALON_ADDRESS = 'Strada Mihail Sebastian 18, 550326 Sibiu'
+export const SALON_MAP_URL = 'https://maps.app.goo.gl/a65dQxGRhMYK3wGZA'
 
 export interface CalendarEvent {
   title: string
