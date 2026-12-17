@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { useAppointments } from '../../hooks/useAppointments'
 import { useClickOutside } from '../../hooks/useClickOutside'
 import { STATUS_COLOR, STATUS_LABELS } from '../../utils/statusColors'
@@ -126,6 +126,7 @@ export function CalendarTab() {
   const { appointments, loading, updateAppointmentSchedule, cancelAppointment } = useAppointments()
   const [view, setView] = useState<View>('month')
   const [current, setCurrent] = useState(new Date())
+  const [now, setNow] = useState(() => new Date())
   const [selected, setSelected] = useState<Appointment | null>(null)
   const [editing, setEditing] = useState<Appointment | null>(null)
   const [pendingCancel, setPendingCancel] = useState<{ id: string; slotId: string; name: string } | null>(null)
@@ -135,7 +136,40 @@ export function CalendarTab() {
 
   useClickOutside(pickerRef, () => setPickerOpen(false), pickerOpen)
 
-  const todayStr = getDateStr(new Date())
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const update = () => {
+      setNow(new Date())
+      timer = setTimeout(update, 60000 - Date.now() % 60000)
+    }
+    timer = setTimeout(update, 60000 - Date.now() % 60000)
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') setNow(new Date())
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [])
+
+  const todayStr = getDateStr(now)
+  const currentMinutes = now.getHours() * 60 + now.getMinutes()
+  const currentTimeTop = (currentMinutes - HOURS[0] * 60) / 60 * ROW_H
+  const showCurrentTime = currentTimeTop >= 0 && currentTimeTop < HOURS.length * ROW_H
+
+  function renderCurrentTimeLine(solid: boolean, appointmentCount: number) {
+    if (!showCurrentTime) return null
+    return (
+      <div
+        aria-hidden="true"
+        className={`absolute left-0 right-0 pointer-events-none border-t border-[#f43f5e] ${solid ? 'border-solid' : 'border-dashed'}`}
+        style={{ top: currentTimeTop, zIndex: 10 + appointmentCount }}
+      >
+        {solid && <span className="absolute left-0 top-0 w-2 h-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f43f5e]" />}
+      </div>
+    )
+  }
 
   // ── navigation ──────────────────────────────────────────────
   function prev() {
@@ -282,6 +316,7 @@ export function CalendarTab() {
                   {HOURS.map((_, i) => (
                     <div key={i} className="absolute left-0 right-0 border-b border-black/8" style={{ top: i * ROW_H, height: ROW_H }} />
                   ))}
+                  {ds <= todayStr && renderCurrentTimeLine(ds === todayStr, appts.length)}
                   {/* appointments */}
                   {appts.map(a => {
                     const c = apptColor(a)
@@ -337,6 +372,7 @@ export function CalendarTab() {
             {HOURS.map((_, i) => (
               <div key={i} className="absolute left-0 right-0 border-b border-black/8" style={{ top: i * ROW_H, height: ROW_H }} />
             ))}
+            {ds === todayStr && renderCurrentTimeLine(true, appts.length)}
             {/* appointments */}
             {appts.map(a => {
               const c = apptColor(a)
