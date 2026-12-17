@@ -2,6 +2,8 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { useAppointments } from '../../hooks/useAppointments'
 import { useClickOutside } from '../../hooks/useClickOutside'
 import { STATUS_COLOR, STATUS_LABELS } from '../../utils/statusColors'
+import { formatDate } from '../../utils/dateUtils'
+import { greenBtnCls } from '../../components/ui/buttons'
 import { Spinner } from '../../components/ui/Spinner'
 import { EditAppointmentModal } from '../../components/ui/EditAppointmentModal'
 import { ConfirmModal } from '../../components/ui/ConfirmModal'
@@ -25,6 +27,17 @@ function apptDate(a: Appointment): string {
 
 function apptTime(a: Appointment): string {
   return (a.available_slots?.start_time ?? a.appointment_time ?? '').slice(0, 5)
+}
+
+function whatsappUrl(a: Appointment): string | null {
+  const phone = a.client_phone?.trim().replace(/[\s().-]/g, '') ?? ''
+  const date = apptDate(a)
+  const time = apptTime(a)
+  const parsedDate = new Date(`${date}T00:00:00`)
+  if (!/^\+[1-9]\d{6,14}$/.test(phone) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      Number.isNaN(parsedDate.getTime()) || getDateStr(parsedDate) !== date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null
+  const message = `Bună, ${a.client_name}! Îți scriu în legătură cu programarea ta din ${formatDate(date)}, la ora ${time}. Mulțumesc!`
+  return `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(message)}`
 }
 
 // Monday-first week array for a month (includes spill days from adjacent months)
@@ -698,6 +711,19 @@ export function CalendarTab() {
                 </div>
               ))}
             </div>
+            {!isPastAppt(selected, now) && (() => {
+              const url = whatsappUrl(selected)
+              return url ? (
+                <div className="mt-5 text-center">
+                  <a href={url} target="_blank" rel="noopener noreferrer" className={`${greenBtnCls} inline-block no-underline px-5 py-2.5`}>
+                    Mesaj pe WhatsApp
+                  </a>
+                  <p className="mt-2 mb-0 text-xs text-[#6e6e73]">Mesajul se deschide în WhatsApp; îl trimiți tu.</p>
+                </div>
+              ) : (
+                <p className="mt-5 mb-0 text-xs text-[#6e6e73] text-center">Mesajul WhatsApp nu este disponibil: verifică numărul de telefon, data și ora programării.</p>
+              )
+            })()}
           </div>
         </div>
       )}
