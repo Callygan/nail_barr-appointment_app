@@ -164,7 +164,7 @@ export function ContactPage() {
           <div className="w-full h-44 lg:flex-1 overflow-hidden">
             <iframe
               title="Locație salon"
-              src="https://maps.google.com/maps?q=Strada+Mihail+Sebastian+nr.+18,+Sibiu,+Romania&output=embed&z=16"
+              src="https://maps.google.com/maps?q=Nail+Bar+Sibiu,+Strada+Mihail+Sebastian+18,+Sibiu&output=embed&z=16"
               width="100%"
               height="100%"
               style={{ border: 0, display: 'block' }}
