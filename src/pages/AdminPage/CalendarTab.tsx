@@ -60,11 +60,10 @@ function apptDurationMins(a: Appointment): number {
 
 // Gray palette for appointments that already happened
 const PAST_COLOR = { bg: 'bg-[#8e8e93]/15', text: 'text-[#6e6e73]', dot: 'bg-[#8e8e93]' }
-const IN_PROGRESS_COLOR = { bg: 'bg-[#3b82f6]/30', text: 'text-[#1e40af]' }
+const IN_PROGRESS_COLOR = { bg: 'bg-[#14b8a6]/35', text: 'text-[#134e4a]' }
 
 // Distinct left-border accents to tell overlapping appointments apart.
-// Soft pastel tones matching the site's pink/lilac/mint gradient aesthetic.
-const OVERLAP_ACCENTS = ['#a78bfa', '#f472b6', '#60a5fa', '#34d399', '#fb7185']
+const OVERLAP_ACCENTS = ['#166534', '#0e7490', '#6d28d9', '#be185d', '#92400e']
 
 function apptStart(a: Appointment): Date | null {
   const ds = apptDate(a)
@@ -234,6 +233,7 @@ export function CalendarTab() {
         <span className="block overflow-hidden whitespace-nowrap">
           {showTime && <span className="hidden sm:inline">{apptTime(a)} </span>}{a.client_name}
         </span>
+        {inProgress && <span className="block truncate text-[10px] font-semibold">În curs</span>}
       </button>
     )
   }
@@ -347,7 +347,8 @@ export function CalendarTab() {
                         style={{ top: top + 1, height, left: 2, right: 2, zIndex: 10 + col, borderLeft: overlap ? `3px solid ${OVERLAP_ACCENTS[col % OVERLAP_ACCENTS.length]}` : undefined }}
                       >
                         <span className={`text-[11px] font-medium w-full overflow-hidden whitespace-nowrap ${c.text}`} style={{ textOverflow: "'.'" }}>{a.client_name}</span>
-                        {height > 34 && <span className="text-[10px] text-[#6e6e73] truncate w-full">{apptTime(a)}</span>}
+                        {height > 34 && <span className={`text-[10px] truncate w-full ${inProgress ? c.text : 'text-[#6e6e73]'}`}>{apptTime(a)}</span>}
+                        {inProgress && height > 50 && <span className={`text-[10px] font-semibold truncate w-full ${c.text}`}>În curs</span>}
                       </button>
                     )
                   })}
@@ -406,9 +407,10 @@ export function CalendarTab() {
                 >
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className={`text-sm font-medium leading-tight ${c.text}`}>{a.client_name}</p>
+                    {inProgress && <span className="text-[10px] font-semibold text-[#134e4a] whitespace-nowrap">În curs</span>}
                     {a.services?.name && height > 44 && <span className="text-[10px] text-[#6e6e73] truncate leading-tight">{a.services.name}</span>}
                   </div>
-                  <span className="text-[11px] text-[#6e6e73] leading-tight">{apptTime(a)}</span>
+                  <span className={`text-[11px] leading-tight ${inProgress ? c.text : 'text-[#6e6e73]'}`}>{apptTime(a)}</span>
                 </button>
               )
             })}
