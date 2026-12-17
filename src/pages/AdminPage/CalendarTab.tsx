@@ -60,26 +60,35 @@ function apptDurationMins(a: Appointment): number {
 
 // Gray palette for appointments that already happened
 const PAST_COLOR = { bg: 'bg-[#8e8e93]/15', text: 'text-[#6e6e73]', dot: 'bg-[#8e8e93]' }
+const IN_PROGRESS_COLOR = { bg: 'bg-[#14b8a6]/35', text: 'text-[#134e4a]' }
 
 // Distinct left-border accents to tell overlapping appointments apart.
-// Soft pastel tones matching the site's pink/lilac/mint gradient aesthetic.
-const OVERLAP_ACCENTS = ['#a78bfa', '#f472b6', '#60a5fa', '#34d399', '#fb7185']
+const OVERLAP_ACCENTS = ['#166534', '#0e7490', '#6d28d9', '#be185d', '#92400e']
 
-// An appointment is "past" once its end time is before now
-function isPastAppt(a: Appointment, now: Date = new Date()): boolean {
+function apptStart(a: Appointment): Date | null {
   const ds = apptDate(a)
   const t = apptTime(a)
-  if (!ds || !t) return false
+  if (!ds || !t) return null
   const [sh, sm] = t.split(':').map(Number)
   const start = new Date(`${ds}T00:00:00`)
   start.setHours(sh, sm, 0, 0)
-  const end = new Date(start.getTime() + apptDurationMins(a) * 60000)
-  return end.getTime() < now.getTime()
+  return start
+}
+
+function isPastAppt(a: Appointment, now: Date = new Date()): boolean {
+  const start = apptStart(a)
+  return start !== null && start.getTime() + apptDurationMins(a) * 60000 <= now.getTime()
+}
+
+function isInProgressAppt(a: Appointment, now: Date): boolean {
+  const start = apptStart(a)
+  if (!start || a.status === 'cancelled') return false
+  return start.getTime() <= now.getTime() && now.getTime() < start.getTime() + apptDurationMins(a) * 60000
 }
 
 // Gray for past appointments, status color otherwise
-function apptColor(a: Appointment) {
-  return isPastAppt(a) ? PAST_COLOR : STATUS_COLOR[a.status]
+function apptColor(a: Appointment, now: Date = new Date()) {
+  return isPastAppt(a, now) ? PAST_COLOR : STATUS_COLOR[a.status]
 }
 
 // Side-by-side layout for overlapping appointments (Google Calendar style).
@@ -213,15 +222,18 @@ export function CalendarTab() {
 
   // ── chip component ───────────────────────────────────────────
   function renderChip(a: Appointment, showTime?: boolean) {
-    const c = apptColor(a)
+    const inProgress = isInProgressAppt(a, now)
+    const c = inProgress ? IN_PROGRESS_COLOR : apptColor(a, now)
     return (
       <button
         onClick={(e) => { e.stopPropagation(); setSelected(a) }}
+        aria-label={inProgress ? `${a.client_name} - în desfășurare` : undefined}
         className={`w-full text-left rounded-lg px-1 py-0.5 text-[11px] font-medium border-none cursor-pointer transition-all hover:scale-[1.02] ${c.bg} ${c.text}`}
       >
         <span className="block overflow-hidden whitespace-nowrap">
           {showTime && <span className="hidden sm:inline">{apptTime(a)} </span>}{a.client_name}
         </span>
+        {inProgress && <span className="block truncate text-[10px] font-semibold">În curs</span>}
       </button>
     )
   }
@@ -319,7 +331,8 @@ export function CalendarTab() {
                   {ds <= todayStr && renderCurrentTimeLine(ds === todayStr, appts.length)}
                   {/* appointments */}
                   {appts.map(a => {
-                    const c = apptColor(a)
+                    const inProgress = isInProgressAppt(a, now)
+                    const c = inProgress ? IN_PROGRESS_COLOR : apptColor(a, now)
                     const [sh, sm] = apptTime(a).split(':').map(Number)
                     const top = ((sh - HOURS[0]) + sm / 60) * ROW_H
                     const height = Math.max((apptDurationMins(a) / 60) * ROW_H - 2, 22)
@@ -329,11 +342,13 @@ export function CalendarTab() {
                       <button
                         key={a.id}
                         onClick={(e) => { e.stopPropagation(); setSelected(a) }}
+                        aria-label={inProgress ? `${a.client_name} - în desfășurare` : undefined}
                         className={`absolute flex flex-col justify-center px-1.5 border-none cursor-pointer hover:brightness-95 rounded-md ${c.bg}`}
                         style={{ top: top + 1, height, left: 2, right: 2, zIndex: 10 + col, borderLeft: overlap ? `3px solid ${OVERLAP_ACCENTS[col % OVERLAP_ACCENTS.length]}` : undefined }}
                       >
                         <span className={`text-[11px] font-medium w-full overflow-hidden whitespace-nowrap ${c.text}`} style={{ textOverflow: "'.'" }}>{a.client_name}</span>
-                        {height > 34 && <span className="text-[10px] text-[#6e6e73] truncate w-full">{apptTime(a)}</span>}
+                        {height > 34 && <span className={`text-[10px] truncate w-full ${inProgress ? c.text : 'text-[#6e6e73]'}`}>{apptTime(a)}</span>}
+                        {inProgress && height > 50 && <span className={`text-[10px] font-semibold truncate w-full ${c.text}`}>În curs</span>}
                       </button>
                     )
                   })}
@@ -375,7 +390,8 @@ export function CalendarTab() {
             {ds === todayStr && renderCurrentTimeLine(true, appts.length)}
             {/* appointments */}
             {appts.map(a => {
-              const c = apptColor(a)
+              const inProgress = isInProgressAppt(a, now)
+              const c = inProgress ? IN_PROGRESS_COLOR : apptColor(a, now)
               const [sh, sm] = apptTime(a).split(':').map(Number)
               const top = ((sh - HOURS[0]) + sm / 60) * ROW_H
               const height = Math.max((apptDurationMins(a) / 60) * ROW_H - 2, 40)
@@ -385,14 +401,16 @@ export function CalendarTab() {
                 <button
                   key={a.id}
                   onClick={() => setSelected(a)}
+                  aria-label={inProgress ? `${a.client_name} - în desfășurare` : undefined}
                   className={`absolute text-left rounded-xl px-3 border-none cursor-pointer hover:brightness-95 flex flex-col justify-center ${c.bg}`}
                   style={{ top: top + 1, height, left: 4, right: 4, zIndex: 10 + col, borderLeft: overlap ? `4px solid ${OVERLAP_ACCENTS[col % OVERLAP_ACCENTS.length]}` : undefined }}
                 >
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className={`text-sm font-medium leading-tight ${c.text}`}>{a.client_name}</p>
+                    {inProgress && <span className="text-[10px] font-semibold text-[#134e4a] whitespace-nowrap">În curs</span>}
                     {a.services?.name && height > 44 && <span className="text-[10px] text-[#6e6e73] truncate leading-tight">{a.services.name}</span>}
                   </div>
-                  <span className="text-[11px] text-[#6e6e73] leading-tight">{apptTime(a)}</span>
+                  <span className={`text-[11px] leading-tight ${inProgress ? c.text : 'text-[#6e6e73]'}`}>{apptTime(a)}</span>
                 </button>
               )
             })}
