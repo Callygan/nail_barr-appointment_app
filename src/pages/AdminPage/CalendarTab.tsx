@@ -37,7 +37,7 @@ function whatsappUrl(a: Appointment): string | null {
   const parsedDate = new Date(`${date}T00:00:00`)
   if (!/^\+[1-9]\d{6,14}$/.test(phone) || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
       Number.isNaN(parsedDate.getTime()) || getDateStr(parsedDate) !== date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null
-  const message = `Bună, ${a.client_name}! Îți scriu în legătură cu programarea ta. Te aștept cu drag pe:\n\n${formatDate(date)}, la ora ${time}\n\nAdresa: ${SALON_ADDRESS}\nLocația: ${SALON_MAP_URL}\n\nNe vedem curând!`
+  const message = `Bună, ${a.client_name}! \nÎți scriu în legătură cu programarea ta. \n\nTe aștept cu drag pe:\n\nData: ${formatDate(date)}\nOra: ${time}\n\nAdresa: ${SALON_ADDRESS}\nLocația: ${SALON_MAP_URL}\n\nNe vedem curând!`
   return `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(message)}`
 }
 
@@ -719,7 +719,6 @@ export function CalendarTab() {
                   <a href={url} target="_blank" rel="noopener noreferrer" className={`${greenBtnCls} inline-block no-underline px-5 py-2.5`}>
                     Mesaj pe WhatsApp
                   </a>
-                  <p className="mt-2 mb-0 text-xs text-[#6e6e73]">Mesajul se deschide în WhatsApp; îl trimiți tu.</p>
                 </div>
               ) : (
                 <p className="mt-5 mb-0 text-xs text-[#6e6e73] text-center">Mesajul WhatsApp nu este disponibil: verifică numărul de telefon, data și ora programării.</p>
