@@ -128,9 +128,11 @@ successful recipients separately. An interrupted request can still cause a dupli
    `telegram-notifications` with platform JWT verification disabled. The function checks
    `x-worker-secret` against `TELEGRAM_WORKER_SECRET` instead.
 3. Run `supabase/telegram_notifications.sql`, followed by
-   `supabase/telegram_notification_contact_details.sql`, in the SQL Editor. These
-   create the private queue and the worker's contact lookup. For an existing installation,
-   apply the contact lookup script before deploying the updated worker.
+   `supabase/telegram_notification_contact_details.sql` and
+   `supabase/telegram_notification_extras.sql`, in the SQL Editor. For an existing
+   installation, apply the latter two scripts before deploying the updated worker.
+   New notifications wait at least 30 seconds before processing to allow extras to
+   be saved; this reduces but cannot eliminate missing extras from late or failed saves.
 4. Enable `pg_cron` and `pg_net`. In Supabase Vault, save `telegram_project_url` as the
    project's URL and `telegram_worker_secret` as the same worker secret from step 1.
    The dedicated worker secret is visible to database login roles while pg_net queues a
