@@ -24,18 +24,18 @@ Clients browse free slots and book in seconds — the owner manages everything f
 
 ---
 
-## Overview
+## ✨ Overview
 
 | | |
 |---|---|
-| **Book online** | Clients pick a free slot from a calendar and book instantly |
-| **Admin dashboard** | Manage slots, appointments, services, calendar & stats |
-| **Insights** | Charts and Excel exports for appointments |
-| **GDPR-ready** | Auto-anonymize personal data older than 12 months |
+| 🗓️ **Book online** | Clients pick a free slot from a calendar and book instantly |
+| 🔐 **Admin dashboard** | Manage slots, appointments, services, calendar & stats |
+| 📊 **Insights** | Charts and Excel exports for appointments |
+| 🛡️ **GDPR-ready** | Auto-anonymize personal data older than 12 months |
 
 ---
 
-## Tech stack
+## 🧱 Tech stack
 
 <table>
 <tr><td><b>UI</b></td><td>React 19 · TypeScript</td></tr>
@@ -51,7 +51,7 @@ Clients browse free slots and book in seconds — the owner manages everything f
 
 ---
 
-## Getting started
+## 🚀 Getting started
 
 **Requirements:** Node.js 18+ · npm · a Supabase project
 
@@ -74,20 +74,23 @@ npm run build && npm run preview
 
 ---
 
-## Environment variables
+## 🔑 Environment variables
 
 All variables are inlined at build time by Vite and **must** be prefixed with `VITE_`.
 Copy [`.env.example`](.env.example) → `.env`.
 
 | Variable | Required | Description |
 |---|:---:|---|
-| `VITE_SUPABASE_URL` | Supabase project URL (`https://xxxx.supabase.co`) |
-| `VITE_SUPABASE_ANON_KEY` | Supabase public (anon) API key |
-| `VITE_ADMIN_EMAILS` | Comma-separated emails allowed into the dashboard |
+| `VITE_SUPABASE_URL` | ✅ | Supabase project URL (`https://xxxx.supabase.co`) |
+| `VITE_SUPABASE_ANON_KEY` | ✅ | Supabase public (anon) API key |
+| `VITE_ADMIN_EMAILS` | ✅ | Comma-separated emails allowed into the dashboard |
+
+> [!WARNING]
+> Never commit your `.env` file. Only `.env.example` (without secrets) belongs in git.
 
 ---
 
-## Scripts
+## 📜 Scripts
 
 | Command | Description |
 |---|---|
@@ -98,7 +101,7 @@ Copy [`.env.example`](.env.example) → `.env`.
 
 ---
 
-## Backend (Supabase)
+## 🗄️ Backend (Supabase)
 
 The client talks to Supabase directly using the anon key.
 
@@ -111,6 +114,36 @@ The client talks to Supabase directly using the anon key.
 
 > Row Level Security (RLS) policies enforce what the anon key can read/write — keep them in
 > mind when changing queries.
+
+### Telegram admin notifications
+
+The optional worker sends new bookings to up to five Telegram chats. Each recipient must
+first start the bot. Delivery is retried with exponential backoff; the queue records
+successful recipients separately. An interrupted request can still cause a duplicate.
+
+1. Set Edge Function secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_IDS` (comma-separated),
+   and `TELEGRAM_WORKER_SECRET` (a unique, randomly generated secret). Never put secrets
+   in frontend environment variables or source control.
+2. Deploy `supabase/functions/telegram-notifications/index.ts` as
+   `telegram-notifications` with platform JWT verification disabled. The function checks
+   `x-worker-secret` against `TELEGRAM_WORKER_SECRET` instead.
+3. Run `supabase/telegram_notifications.sql`, followed by
+   `supabase/telegram_notification_contact_details.sql`, in the SQL Editor. These
+   create the private queue and the worker's contact lookup. For an existing installation,
+   apply the contact lookup script before deploying the updated worker.
+4. Enable `pg_cron` and `pg_net`. In Supabase Vault, save `telegram_project_url` as the
+   project's URL and `telegram_worker_secret` as the same worker secret from step 1.
+   The dedicated worker secret is visible to database login roles while pg_net queues a
+   request; do not reuse the bot token or a Supabase service key for it.
+5. Run `supabase/telegram_notifications_schedule.sql` to process pending jobs each
+   minute. Check the Edge Function logs and the queue's `attempts`, `next_attempt_at`,
+   and `last_error` for failures. Repeated failures continue retrying and may incur
+   usage charges. Test with a test booking, including retry and both recipients, before
+   relying on notifications. Existing appointments are not backfilled.
+
+The worker's isolated tests run with `node --test supabase/functions/telegram-notifications/index.test.mjs`.
+The WhatsApp message in the worker mirrors the dashboard template and salon location;
+update both when the wording or location changes.
 
 ---
 
@@ -129,7 +162,7 @@ Deployed on **Vercel** — every push triggers `npm run build`, and `dist/` is s
 
 ---
 
-## Routes
+## 🧭 Routes
 
 | Path | Page |
 |---|---|
@@ -145,7 +178,7 @@ Deployed on **Vercel** — every push triggers `npm run build`, and `dist/` is s
 
 ---
 
-## Project structure
+## 📁 Project structure
 
 ```
 public/          # static images and favicons (favicon.ico, apple-touch-icon.png, …)
@@ -162,7 +195,7 @@ index.html       # meta tags, favicons, Content-Security-Policy
 
 ---
 
-## Features
+## 🎯 Features
 
 <table>
 <tr>
@@ -190,7 +223,7 @@ index.html       # meta tags, favicons, Content-Security-Policy
 
 ---
 
-## Development conventions
+## 🛠️ Development conventions
 
 - **Tailwind v4** — `@theme` / `@utility` in `src/index.css` may cause false-positive linter warnings; ignore them.
 - **Excel export** (`xlsx`) is dynamically imported to keep the initial bundle small.
@@ -199,7 +232,7 @@ index.html       # meta tags, favicons, Content-Security-Policy
 
 ---
 
-## Troubleshooting
+## 🚑 Troubleshooting
 
 | Symptom | Likely cause / fix |
 |---|---|
@@ -210,7 +243,7 @@ index.html       # meta tags, favicons, Content-Security-Policy
 
 ---
 
-## License
+## 📄 License
 
 This project is **proprietary and confidential**. All rights reserved.
 See the [`LICENSE`](LICENSE) file for the full terms. No use, reproduction, or
